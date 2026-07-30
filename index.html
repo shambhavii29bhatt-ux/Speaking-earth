@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking Earth — Indigenous Voices Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone-deep:#1C1A17; --stone-mid:#2E2B26; --stone-warm:#3F3B34; --stone-light:#6B6660;
+    --metal:#8A8880; --dawn-light:#F5F0E8; --dawn-parchment:#D4CEBF;
+    --purple:#7F77DD; --purple-light:#AFA9EC; --purple-deep:#3C3489;
+    --gold:#D4A847; --gold-light:#E8CC7A; --teal:#1D9E75;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--stone-deep);color:var(--dawn-light);font-family:'Inter',sans-serif;}
+  body{-webkit-font-smoothing:antialiased;}
+  .app{max-width:760px;margin:0 auto;padding:0 24px 80px;position:relative;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+  /* ---- top wordmark ---- */
+  .wordmark{text-align:center;padding:32px 0 0;font-family:'EB Garamond',serif;font-size:13px;letter-spacing:0.24em;color:var(--dawn-parchment);}
+  .wordmark span{color:var(--gold);}
+
+  /* ---- gear progress strip ---- */
+  .gear-strip{display:none;align-items:flex-start;justify-content:center;gap:0;margin:28px 0 8px;padding:0 8px;}
+  .gear-strip.show{display:flex;}
+  .gear-node-wrap{display:flex;flex-direction:column;align-items:center;position:relative;flex:1;max-width:110px;}
+  .gear-node{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--stone-light);background:transparent;transition:all .3s ease;}
+  .gear-node.active{border-color:var(--accent, var(--gold));background:color-mix(in srgb, var(--accent, var(--gold)) 14%, transparent);color:var(--accent, var(--gold));animation:pulse-active 1.8s ease-in-out infinite;}
+  .gear-node.done{border-color:var(--teal);background:rgba(29,158,117,0.14);color:var(--teal);animation:shine 2.4s ease-in-out infinite;}
+  .gear-connector{position:absolute;top:17px;left:calc(-50% + 17px);width:calc(100% - 34px);height:1px;background:rgba(255,255,255,0.15);z-index:0;}
+  .gear-connector.done{background:var(--teal);}
+  @keyframes shine{
+    0%,100%{box-shadow:0 0 4px 0 rgba(29,158,117,0.3);}
+    50%{box-shadow:0 0 13px 3px rgba(29,158,117,0.55);}
+  }
+  @keyframes pulse-active{
+    0%,100%{box-shadow:0 0 5px 0 color-mix(in srgb, var(--accent, var(--gold)) 45%, transparent);}
+    50%{box-shadow:0 0 14px 3px color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent);}
+  }
+  .gear-label{margin-top:8px;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--stone-light);text-align:center;}
+
+  /* ---- mechanism illustration ---- */
+  .illustration{margin:24px 0 0;border-radius:14px;overflow:hidden;background:#161410;height:230px;border:1px solid rgba(255,255,255,0.06);transition:box-shadow .6s ease, border-color .6s ease;}
+  .illustration svg{width:100%;height:100%;display:block;}
+  .illustration.lit{animation:outline-shine 2.6s ease-in-out infinite;}
+  @keyframes outline-shine{
+    0%,100%{box-shadow:0 0 10px 0 color-mix(in srgb, var(--accent, var(--gold)) 35%, transparent); border-color:color-mix(in srgb, var(--accent, var(--gold)) 45%, transparent);}
+    50%{box-shadow:0 0 26px 4px color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent); border-color:color-mix(in srgb, var(--accent, var(--gold)) 70%, transparent);}
+  }
+
+  /* ---- phase header ---- */
+  .eyebrow{text-align:center;font-size:11px;font-weight:500;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;margin-top:28px;}
+  .phase-title{font-family:'EB Garamond',serif;font-style:italic;font-weight:400;text-align:center;font-size:32px;color:var(--dawn-light);margin:14px 0 0;line-height:1.25;}
+  .subtitle{text-align:center;font-size:15px;font-weight:300;color:var(--dawn-parchment);margin:10px auto 0;max-width:480px;line-height:1.7;}
+
+  .quote{margin:32px 0 0;padding:16px 20px;border-left:2px solid var(--purple-light);border-radius:0 8px 8px 0;background:rgba(127,119,221,0.07);}
+  .quote p{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;line-height:1.7;color:var(--purple-light);margin:0;}
+  .quote cite{display:block;margin-top:8px;font-size:11px;letter-spacing:0.06em;color:var(--stone-light);font-style:normal;}
+
+  /* ---- question card ---- */
+  .qcard{margin-top:16px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:12px;padding:24px;}
+  .qtick{font-size:10px;font-weight:500;letter-spacing:0.12em;color:var(--metal);text-transform:uppercase;}
+  .qlabel{font-family:'EB Garamond',serif;font-size:17px;line-height:1.55;color:var(--dawn-light);margin:9.6px 0 0;}
+  .qhint{font-size:12.5px;font-style:italic;color:var(--stone-light);margin-top:8px;line-height:1.6;}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
+  .options.stack{grid-template-columns:1fr;}
+  .option{padding:10px 12px;border-radius:8px;border:0.5px solid transparent;display:flex;align-items:flex-start;gap:12px;cursor:pointer;background:rgba(255,255,255,0.02);transition:background .15s,border-color .15s;}
+  .option:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12);}
+  .option input{margin:2px 0 0;accent-color:var(--purple);width:16px;height:16px;flex-shrink:0;}
+  .option span{font-size:14px;color:var(--dawn-parchment);line-height:1.5;}
+  .option.selected{background:var(--purple-deep);border-color:var(--purple);}
+  .option.selected span{color:var(--dawn-light);}
+
+  .field{margin-top:16px;}
+  .field label{display:block;font-size:12px;color:var(--stone-light);margin-bottom:6px;letter-spacing:0.02em;}
+  .field input[type=text], .field textarea{
+    width:100%;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.15);border-radius:8px;
+    padding:12px 14px;color:var(--dawn-light);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;
+  }
+  .field textarea{min-height:90px;resize:vertical;}
+  .field input::placeholder, .field textarea::placeholder{color:var(--stone-light);}
+  .field input:focus, .field textarea:focus{outline:none;border-color:var(--purple-light);}
+
+  /* ---- nav row ---- */
+  .navrow{display:flex;align-items:center;justify-content:space-between;margin-top:32px;}
+  .btn{font-family:'Inter',sans-serif;font-size:13px;border-radius:8px;cursor:pointer;border:none;}
+  .btn-back{background:transparent;border:0.5px solid rgba(255,255,255,0.16);color:var(--dawn-parchment);padding:10px 20px;}
+  .btn-back:hover{background:rgba(255,255,255,0.05);}
+  .btn-next{background:var(--gold);color:var(--stone-deep);font-weight:500;padding:12px 28px;}
+  .btn-next:hover{background:var(--gold-light);}
+  .counter{font-size:11px;letter-spacing:0.06em;color:var(--stone-light);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---- cover ---- */
+  .cover-body{text-align:center;margin-top:8px;}
+  .cover-body p{font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:var(--dawn-parchment);line-height:1.8;max-width:480px;margin:16px auto 0;}
+  .cover-meta{margin-top:20px;font-size:11px;letter-spacing:0.1em;color:var(--stone-light);text-transform:uppercase;}
+  .cover-cta{display:flex;justify-content:center;margin-top:36px;}
+
+  /* ---- completion ---- */
+  .complete-title{font-family:'EB Garamond',serif;font-style:italic;font-size:38px;text-align:center;color:var(--dawn-light);margin-top:20px;}
+  .complete-body{text-align:center;font-size:15px;color:var(--dawn-parchment);max-width:440px;margin:16px auto 0;line-height:1.8;}
+  .credit-options{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--teal);color:#04342C;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .toast.show{opacity:1;}
+
+  @media (max-width:600px){
+    .phase-title{font-size:26px;}
+    .gear-label{display:none;}
+    .gear-strip{gap:0;}
+    .illustration{height:150px;}
+    .options{grid-template-columns:1fr;}
+    .navrow{flex-wrap:wrap;gap:12px;}
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Speaking Earth: an interactive research survey for Indigenous community members, covering language, land, representation, and future visions across six phases.</h1>
+
+<div class="app" id="app">
+  <div class="wordmark">SPEAKING <span>EARTH</span></div>
+
+  <div class="gear-strip" id="gearStrip"></div>
+
+  <div id="screens"></div>
+
+  <div class="toast" id="toast">Saved</div>
+</div>
+
+<script>
+/* ---------------- content data ---------------- */
+const SECTIONS = [
+  {
+    key:"s1", eyebrow:"Phase 1 · Drive weight", label:"Identity", color:"#7F77DD", sideLabel:"VOICE", depth:"100 FT", focus:"weight",
+    title:"Your language, your pride, your identity",
+    subtitle:"This section is about the language your community speaks — and what makes it unlike any other language in the world.",
+    quote:"This is a safe space to speak freely. There are no right or wrong answers — only your truth.",
+    questions:[
+      {id:"q1", tick:"Question 01 · Language pride", label:"How do you feel when you speak or hear your Indigenous language?",
+        type:"choice", options:["Proud and alive","Connected to ancestors","At home with my people","Fighting to keep it alive"]},
+      {id:"q2", tick:"Question 02 · What makes it special", label:"Is there a word or phrase in your language that has no translation in English or the dominant language? What does it mean?",
+        hint:"Think of a word that carries a feeling, a relationship, or a way of seeing the world that simply cannot be said any other way.",
+        type:"fields", fields:[
+          {key:"word", label:"The word or phrase", kind:"text"},
+          {key:"meaning", label:"What it means, in your own words", kind:"textarea"},
+          {key:"why", label:"Why this word matters to your community", kind:"textarea"}
+        ]},
+      {id:"q3", tick:"Question 03 · How you say hello", label:"How does your community greet each other — and what does that greeting carry with it?",
+        hint:"A greeting can carry an entire philosophy. Tell us what yours holds.",
+        type:"fields", fields:[
+          {key:"greeting", label:"Your greeting, in your language if possible", kind:"text"},
+          {key:"meaning", label:"What it really means", kind:"textarea"}
+        ]},
+      {id:"q4", tick:"Question 04 · Language and land", label:"Is there a part of your language that is directly tied to the land — names for places, seasons, plants, or rivers?",
+        type:"choice", stack:true, options:[
+          "Yes — our language is inseparable from the land we come from",
+          "Some of it — certain words carry the land in them",
+          "Not directly, but the connection is felt",
+          "Our language has been separated from our land through displacement"
+        ],
+        followUp:{key:"example", label:"Give us an example if you can", kind:"textarea"}},
+      {id:"q5", tick:"Question 05 · How your language is different", label:"What is one thing your language can say or express that the dominant language around you simply cannot?",
+        hint:"This is one of the most important questions in this section. Your answer helps show why language loss is also a loss of knowledge.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]}
+    ]
+  },
+  {
+    key:"s2", eyebrow:"Phase 2 · Winding station", label:"Land & rep.", color:"#E0973D", sideLabel:"TERRITORY", depth:"200 FT", focus:"main",
+    title:"Your land and encounters with representation",
+    subtitle:"This section moves between two things: your community's relationship with its land, and the moments when your community has been seen — or misrepresented — by the outside world.",
+    quote:"We want to learn from what has worked, not just what has not.",
+    questions:[
+      {id:"q6", tick:"Question 06 · Your land today", label:"Which of these best describes your community's relationship with your land and territory right now?",
+        type:"choice", options:["Land is still ours","Access is restricted","Land has been scarred","We are healing and reclaiming"]},
+      {id:"q7", tick:"Question 07 · When someone told your story", label:"Has your community ever been represented in the news, a documentary, academic research, or social media? What happened?",
+        type:"choice", stack:true, options:[
+          "Yes — and it felt accurate and respectful",
+          "Yes — but important things were missing or distorted",
+          "Yes — and it caused real harm to our community",
+          "We are rarely represented at all"
+        ],
+        followUp:{key:"memory", label:"Tell us what you remember", kind:"textarea"}},
+      {id:"q8", tick:"Question 08 · The feedback that stung", label:"Was there ever a moment when something said or written about your community made you think: 'That is completely wrong'? What was it?",
+        hint:"You do not need to name the source. Just tell us what was said and why it missed the truth.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q9", tick:"Question 09 · How it affected your community", label:"When your community is misrepresented, what is the real-life impact?",
+        type:"choice", stack:true, options:[
+          "It damages our relationships with other communities",
+          "It affects how young people see themselves",
+          "It weakens our legal and political standing",
+          "It makes it harder to protect our land and resources",
+          "All of the above — it is connected"
+        ],
+        followUp:{key:"example", label:"Can you give an example?", kind:"textarea"}},
+      {id:"q10", tick:"Question 10 · What good collaboration looks like", label:"Has there been a time when an outsider — a researcher, journalist, or organisation — worked with your community in a way that felt right? What made it different?",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q11", tick:"Question 11 · Your suggestions for collaborators", label:"If you had to give three pieces of advice to someone who wanted to collaborate respectfully with your community — what would you say?",
+        type:"fields", fields:[
+          {key:"advice1", label:"First", kind:"text"},
+          {key:"advice2", label:"Second", kind:"text"},
+          {key:"advice3", label:"Third", kind:"text"}
+        ]},
+      {id:"q12", tick:"Question 12 · The landscape of your territory", label:"Which best describes how your territory has changed over time — and where you hope it is going?",
+        type:"choice", options:["Intact — mountains and trees","Fenced — access restricted","Scarred — mining and extraction","Healing — new growth returning"],
+        followUp:{key:"describe", label:"Describe where your territory is now and where you want it to be", kind:"textarea"}}
+    ]
+  },
+  {
+    key:"s3", eyebrow:"Phase 3 · Geneva wheels", label:"Digital & policy", color:"#4A8FE0", sideLabel:"SOVEREIGNTY", depth:"300 FT", focus:"timing",
+    title:"Language today, digital spaces, and policy",
+    subtitle:"This section asks about how your language and culture exist in the digital world — and how Indigenous voices are heard, or silenced, in policy and law.",
+    quote:"Say it simply. Say it directly. The most powerful messages are often the shortest.",
+    questions:[
+      {id:"q13", tick:"Question 13 · Your language right now", label:"How would you describe the state of your language in your community today?",
+        type:"choice", stack:true, options:[
+          "It is strong and spoken by all generations",
+          "It is spoken mainly by Elders — younger people are learning",
+          "It is endangered — only a few speakers remain",
+          "It has been lost, and we are working to reclaim it"
+        ],
+        followUp:{key:"changed", label:"What has changed most in the last 10–20 years?", kind:"textarea"}},
+      {id:"q14", tick:"Question 14 · Indigenous voices online", label:"When you look for your community's culture, language or stories online — what do you find?",
+        type:"choice", options:["Rich Indigenous content","Stereotypes and misrepresentation","Ignored in official spaces","Oral tradition going digital"],
+        followUp:{key:"more", label:"Tell us more about what you see and how it makes you feel", kind:"textarea"}},
+      {id:"q15", tick:"Question 15 · The digital space — opportunity or threat?", label:"Do you think digital platforms and social media help or hurt your community's culture and language?",
+        type:"choice", stack:true, options:[
+          "Help — they let us share our culture globally on our own terms",
+          "Hurt — they spread stereotypes and take culture out of context",
+          "Both — it depends entirely on who is in control of the content",
+          "We have not been able to access or use these tools meaningfully yet"
+        ],
+        followUp:{key:"answer", label:"Tell us more", kind:"textarea"}},
+      {id:"q16", tick:"Question 16 · Storytelling in policy", label:"When decisions are made about your land, your language, or your community's future — is your community's way of storytelling ever included?",
+        type:"choice", stack:true, options:[
+          "Yes — our oral traditions and knowledge are taken seriously",
+          "Sometimes — but only in a tokenistic way",
+          "Rarely — written documents and formal language dominate",
+          "Never — our stories are not considered valid evidence"
+        ],
+        followUp:{key:"lookLike", label:"What would it look like if they were truly included?", kind:"textarea"}},
+      {id:"q17", tick:"Question 17 · A word for this feeling", label:"Is there a word in your language that describes the feeling of being spoken about but not spoken to — of being the subject of a story you did not tell?",
+        hint:"If yes, share it. If not, describe the feeling in whatever way works for you.",
+        type:"fields", fields:[
+          {key:"word", label:"The word, in your language", kind:"text"},
+          {key:"meaning", label:"What it means and when you feel it", kind:"textarea"}
+        ]},
+      {id:"q18", tick:"Question 18 · What policy needs to hear", label:"If you could send one message to the people who write laws and policies about Indigenous communities — what would it be?",
+        type:"fields", fields:[{key:"answer", label:"Your message", kind:"textarea"}]}
+    ]
+  },
+  {
+    key:"s4", eyebrow:"Phase 4 · Summit approach", label:"Storytelling", color:"#D4547E", sideLabel:"MEMORY", depth:"400 FT", focus:"chime",
+    title:"How you tell stories, and what makes your community unique",
+    subtitle:"This section is about your community's ways of knowing and sharing — and the ideas, gifts, and concepts your community holds that the rest of the world may not have.",
+    quote:"This difference is not a problem. It is a gift.",
+    questions:[
+      {id:"q19", tick:"Question 19 · Your storytelling form", label:"Which of these best describes how your community carries and shares its most important knowledge?",
+        type:"choice", options:["Oral — voice and song","Visual — art and land","Written — text and record","Relational — being present"],
+        followUp:{key:"story", label:"Tell us about a specific story or teaching and how it is shared", kind:"textarea"}},
+      {id:"q20", tick:"Question 20 · A story that changed you", label:"Is there a story — a parable, a teaching, a piece of oral history — that shaped how you see the world? Can you tell us something about it?",
+        hint:"You do not need to share the whole story. Even a fragment, a line, or the feeling it gives you is enough.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q21", tick:"Question 21 · Ideas your community holds", label:"What is a concept, practice, or way of living that your community has always known — that the rest of the world is only beginning to understand?",
+        type:"choice", options:["A unique idea or practice","Reciprocal knowledge sharing","We exist everywhere","A different way of knowing"],
+        followUp:{key:"describe", label:"Describe it in your own words", kind:"textarea"}},
+      {id:"q22", tick:"Question 22 · What your community offers the world", label:"If your community's way of living, knowing, or caring for the earth could be shared globally — what would you most want the world to receive from you?",
+        hint:"This is not about what has been taken. This is about what you choose to offer.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q23", tick:"Question 23 · Where your community is different", label:"What is something about how your community organises itself, cares for its members, or understands time, land, or relationships that is genuinely unlike the dominant culture around you?",
+        hint:"This difference is not a problem. It is a gift. Help us understand it.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q24", tick:"Question 24 · Your community's design for the future", label:"If you were designing the future of your community — its governance, its economy, its relationship with the land — what would it look like? What principles would guide it?",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]}
+    ]
+  },
+  {
+    key:"s5", eyebrow:"Phase 5 · Summit", label:"Future vision", color:"#D4A847", sideLabel:"LEGACY", depth:"500 FT", focus:"all",
+    title:"Your vision for the future, and a story to leave behind",
+    subtitle:"This final section looks forward. We want to know how you imagine a future where Indigenous voices shape media, receive credit, and leave a lasting mark on the generations to come.",
+    quote:"The earth remembers what is spoken in care.",
+    questions:[
+      {id:"q25", tick:"Question 25 · Representation in media", label:"What would truly fair Indigenous representation in media look like — not as diversity box-ticking, but as genuine power and authorship?",
+        type:"choice", options:["Indigenous-led media","Credit where it is due","Seeds for next generation","Stories told in our language"],
+        followUp:{key:"feel", label:"Describe what it would feel like", kind:"textarea"}},
+      {id:"q26", tick:"Question 26 · Credit and attribution", label:"When your community's knowledge, art, language, or ceremony is shared with the world — what kind of credit, ownership, or protection should come with it?",
+        type:"choice", stack:true, options:[
+          "Clear attribution that names the community and knowledge holder",
+          "Legal protection so it cannot be used commercially without consent",
+          "Financial benefit flowing back to the originating community",
+          "The right to say no — and have that no respected permanently"
+        ],
+        followUp:{key:"mean", label:"What would getting this right mean for your community?", kind:"textarea"}},
+      {id:"q27", tick:"Question 27 · The next generation", label:"What do you most want the young people of your community to know, feel, and carry forward?",
+        hint:"This is a letter to the future. Speak to them directly if it helps.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q28", tick:"Question 28 · Design implications", label:"If someone were designing a tool, platform, app, or space specifically for your community — what would they need to understand before they even started?",
+        hint:"Think about what most technology gets wrong when it tries to serve Indigenous communities.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q29", tick:"Question 29 · A beautiful story from your community", label:"Please share a story — even just the outline or a few lines — that comes from your community and that you feel the world should hear.",
+        hint:"This can be a myth, a teaching, a real event, a memory, or a dream. Any form, any length.",
+        type:"fields", fields:[{key:"answer", label:"Your answer", kind:"textarea"}]},
+      {id:"q30", tick:"Question 30 · The title in your language", label:"What is the title of that story — or any story from your community — in your own language?",
+        type:"fields", fields:[
+          {key:"title", label:"Title in your language", kind:"text"},
+          {key:"meaning", label:"What it means in English or the dominant language", kind:"text"},
+          {key:"why", label:"Why this story matters to your people", kind:"textarea"}
+        ]}
+    ]
+  }
+];
+
+const answers = {};
+let currentScreen = 0; // 0 = cover, 1..5 = sections, 6 = completion
+const totalScreens = SECTIONS.length + 2;
+
+/* ---------------- Google Sheets submission ----------------
+   1. Paste your deployed Apps Script Web App URL below.
+   2. See the setup instructions provided alongside this file.
+------------------------------------------------------------- */
+const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbxDrDHOK9rtI6x9TJNmpfAHHVaOvTXXqGz_R4n1P_dxqmObkFkjufHySDAfHGpsCyTeAQ/exec";
+
+let responseId = null;
+function getResponseId(){
+  if(!responseId){
+    responseId = 'se-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+  }
+  return responseId;
+}
+
+let submitState = "idle"; // idle | sending | sent | error
+
+async function submitToSheet(){
+  if(GOOGLE_SHEETS_URL.indexOf("PASTE_YOUR") === 0){
+    submitState = "error";
+    renderSubmitStatus("Submission link not configured yet — ask the site owner to finish setup. Your download button below still works.");
+    return;
+  }
+  submitState = "sending";
+  renderSubmitStatus("Sending your responses...");
+  try{
+    const payload = Object.assign({}, answers, {
+      response_id: getResponseId(),
+      submitted_at: new Date().toISOString()
+    });
+    await fetch(GOOGLE_SHEETS_URL, {
+      method: "POST",
+      mode: "no-cors", // Apps Script web apps don't return CORS headers; fire-and-forget
+      headers: {"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(payload)
+    });
+    submitState = "sent";
+    renderSubmitStatus("Sent. Thank you for sharing this with us.");
+  }catch(err){
+    submitState = "error";
+    renderSubmitStatus("Something went wrong sending your responses. Please try the download button and share the file directly.");
+  }
+}
+
+function renderSubmitStatus(msg){
+  const el = document.getElementById("submitStatus");
+  if(el) el.textContent = msg;
+}
+
+/* ---------------- rendering ---------------- */
+function gearSpokes(cx, cy, r, n, color, spin){
+  let s = "";
+  for(let i=0;i<n;i++){
+    const a = (360/n)*i;
+    s += `<line transform="rotate(${a} ${cx} ${cy})" x1="${cx}" y1="${cy-r}" x2="${cx}" y2="${cy-r-9}" stroke="${color}" stroke-width="2"/>`;
+  }
+  if(spin){
+    return `<g>${spin}${s}</g>`;
+  }
+  return `<g>${s}</g>`;
+}
+
+/* focus: which physical part is "live" for this section - 'weight' | 'timing' | 'main' | 'chime' | 'all' */
+function mechanismSVG(color, sideLabel, depthLabel, focus){
+  focus = focus || "all";
+  const muted = "#4A4740";
+  const mutedText = "#6B6660";
+  const on = (part)=> focus === "all" || focus === part;
+  const cChime = on("chime") ? color : muted;
+  const cTiming = on("timing") ? color : muted;
+  const cMain = on("main") ? color : muted;
+  const cWeight = on("weight") ? color : muted;
+  const tChime = on("chime") ? color : mutedText;
+  const tTiming = on("timing") ? color : mutedText;
+  const tMain = on("main") ? color : mutedText;
+  const tWeight = on("weight") ? color : mutedText;
+  const gfChime = on("chime") ? `filter="url(#glowFx)"` : "";
+  const gfTiming = on("timing") ? `filter="url(#glowFx)"` : "";
+  const gfMain = on("main") ? `filter="url(#glowFx)"` : "";
+  const gfWeight = on("weight") ? `filter="url(#glowFx)"` : "";
+
+  const cxMain=160, cyMain=152, rMain=38;
+  const cxTiming=160, cyTiming=92, rTiming=20;
+  const cxChime=160, cyChime=32, rChime=13;
+
+  const timingSpin = on("timing") ? `<animateTransform attributeName="transform" type="rotate" from="360 ${cxTiming} ${cyTiming}" to="0 ${cxTiming} ${cyTiming}" dur="9s" repeatCount="indefinite"/>` : "";
+  const mainSpin = on("main") ? `<animateTransform attributeName="transform" type="rotate" from="0 ${cxMain} ${cyMain}" to="360 ${cxMain} ${cyMain}" dur="16s" repeatCount="indefinite"/>` : "";
+  const chimePulse = on("chime") ? `<animate attributeName="opacity" values="0.55;1;0.55" dur="2.2s" repeatCount="indefinite"/>` : "";
+  const weightBob = on("weight") ? `<animateTransform attributeName="transform" type="translate" values="0 0; 0 4; 0 0" dur="2.4s" repeatCount="indefinite"/>` : "";
+
+  return `<svg viewBox="0 0 320 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A vertical clockwork mechanism with chime, timing gear, main gear and drive weight, spotlighting the ${focus} for this section">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="glowFx" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="3.2" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <rect width="320" height="230" fill="#14120F"/>
+    <rect width="320" height="230" fill="url(#glow)"/>
+    <text x="16" y="22" fill="${color}" font-family="Inter" font-size="9" letter-spacing="2">DEPTH &#183; ${depthLabel}</text>
+    <rect x="140" y="16" width="40" height="196" fill="#2E2B26" opacity="0.5"/>
+    <line x1="126" y1="16" x2="126" y2="212" stroke="#3F3B34" stroke-width="1.5"/>
+    <line x1="194" y1="16" x2="194" y2="212" stroke="#3F3B34" stroke-width="1.5"/>
+
+    <g ${gfChime}>
+      ${chimePulse}
+      <circle cx="${cxChime}" cy="${cyChime}" r="${rChime}" fill="none" stroke="${cChime}" stroke-width="1.6" stroke-dasharray="3 4"/>
+      <circle cx="${cxChime}" cy="${cyChime}" r="3.5" fill="${cChime}"/>
+    </g>
+    <line x1="${cxChime+rChime}" y1="${cyChime}" x2="246" y2="${cyChime}" stroke="${color}" stroke-width="1" opacity="0.55"/>
+    <text x="250" y="${cyChime+3}" fill="${color}" font-family="Inter" font-size="9" letter-spacing="1.5">${sideLabel}</text>
+    <text x="${cxChime}" y="${cyChime+26}" fill="${tChime}" font-family="Inter" font-size="8" letter-spacing="1.5" text-anchor="middle">CHIME</text>
+
+    <line x1="${cxChime}" y1="${cyChime+rChime}" x2="${cxTiming}" y2="${cyTiming-rTiming}" stroke="#3F3B34" stroke-width="1.5"/>
+
+    <g ${gfTiming}>
+      ${gearSpokes(cxTiming,cyTiming,rTiming,6,cTiming,timingSpin)}
+      <circle cx="${cxTiming}" cy="${cyTiming}" r="${rTiming}" fill="none" stroke="${cTiming}" stroke-width="2"/>
+      <circle cx="${cxTiming}" cy="${cyTiming}" r="5" fill="#14120F" stroke="${cTiming}" stroke-width="1.4"/>
+    </g>
+    <line x1="${cxTiming-rTiming-8}" y1="${cyTiming}" x2="100" y2="${cyTiming}" stroke="#6B6660" stroke-width="1" opacity="0.6"/>
+    <text x="96" y="${cyTiming+3}" fill="${tTiming}" font-family="Inter" font-size="8.5" letter-spacing="1.4" text-anchor="end">TIMING</text>
+
+    <line x1="${cxTiming}" y1="${cyTiming+rTiming}" x2="${cxMain}" y2="${cyMain-rMain}" stroke="#3F3B34" stroke-width="1.5"/>
+
+    <circle cx="${cxMain}" cy="${cyMain}" r="${rMain+16}" fill="none" stroke="${cMain}" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.55"/>
+    <g ${gfMain}>
+      ${gearSpokes(cxMain,cyMain,rMain,8,cMain,mainSpin)}
+      <circle cx="${cxMain}" cy="${cyMain}" r="${rMain}" fill="none" stroke="${cMain}" stroke-width="2.4"/>
+      <circle cx="${cxMain}" cy="${cyMain}" r="9" fill="${cMain}" opacity="0.9"/>
+    </g>
+    <line x1="${cxMain-rMain-8}" y1="${cyMain}" x2="70" y2="${cyMain}" stroke="#6B6660" stroke-width="1" opacity="0.6"/>
+    <text x="66" y="${cyMain+3}" fill="${tMain}" font-family="Inter" font-size="8.5" letter-spacing="1.4" text-anchor="end">MAIN GEAR</text>
+
+    <line x1="${cxMain}" y1="${cyMain+rMain}" x2="${cxMain}" y2="196" stroke="#3F3B34" stroke-width="1.5"/>
+    <g ${gfWeight}>
+      ${weightBob}
+      <rect x="140" y="196" width="40" height="18" rx="2" fill="none" stroke="${cWeight}" stroke-width="1.6"/>
+    </g>
+    <text x="160" y="208" fill="${tWeight}" font-family="Inter" font-size="7.5" letter-spacing="1" text-anchor="middle">WEIGHT</text>
+  </svg>`;
+}
+
+function renderGearStrip(){
+  const el = document.getElementById("gearStrip");
+  if(currentScreen === 0 || currentScreen === totalScreens - 1){ el.classList.remove("show"); return; }
+  el.classList.add("show");
+  const activeIdx = currentScreen - 1;
+  el.innerHTML = SECTIONS.map((s,i)=>{
+    const state = i < activeIdx ? "done" : (i === activeIdx ? "active" : "");
+    const icon = i < activeIdx ? "&#10003;" : (i+1);
+    const style = state === "active" ? ` style="--accent:${s.color}"` : "";
+    return `<div class="gear-node-wrap">
+      ${i>0 ? `<div class="gear-connector ${i<=activeIdx ? 'done':''}"></div>` : ""}
+      <div class="gear-node ${state}"${style}>${icon}</div>
+      <div class="gear-label">${s.label}</div>
+    </div>`;
+  }).join("");
+}
+
+function optionHTML(q, sIdx, qIdx, opt, idx){
+  const key = answerKey(q);
+  const checked = answers[key] === opt;
+  return `<label class="option ${checked?'selected':''}">
+    <input type="radio" name="${key}" value="${escapeAttr(opt)}" ${checked?'checked':''} onchange="setChoice('${key}', this.value, ${sIdx}, ${qIdx})">
+    <span>${opt}</span>
+  </label>`;
+}
+
+function answerKey(q){ return q.id; }
+
+function fieldHTML(qId, f){
+  const key = `${qId}.${f.key}`;
+  const val = answers[key] || "";
+  if(f.kind === "textarea"){
+    return `<div class="field"><label for="${key}">${f.label}</label>
+      <textarea id="${key}" oninput="setField('${key}', this.value)" placeholder="Write here...">${escapeHTML(val)}</textarea></div>`;
+  }
+  return `<div class="field"><label for="${key}">${f.label}</label>
+    <input type="text" id="${key}" value="${escapeAttr(val)}" oninput="setField('${key}', this.value)" placeholder="Type here...">
+    </div>`;
+}
+
+function questionHTML(q, sIdx, qIdx){
+  let inner = `<div class="qtick">${q.tick}</div><div class="qlabel">${q.label}</div>`;
+  if(q.hint) inner += `<div class="qhint">${q.hint}</div>`;
+  if(q.type === "choice"){
+    inner += `<div class="options ${q.stack?'stack':''}">${q.options.map((o,i)=>optionHTML(q,sIdx,qIdx,o,i)).join("")}</div>`;
+    if(q.followUp) inner += fieldHTML(q.id, q.followUp);
+  } else if(q.type === "fields"){
+    inner += q.fields.map(f=>fieldHTML(q.id, f)).join("");
+  }
+  return `<div class="qcard">${inner}</div>`;
+}
+
+function sectionHTML(section, sIdx){
+  return `
+    <div class="illustration" style="--accent:${section.color}">${mechanismSVG(section.color, section.sideLabel, section.depth, section.focus)}</div>
+    <div class="eyebrow">${section.eyebrow}</div>
+    <div class="phase-title">${section.title}</div>
+    <div class="subtitle">${section.subtitle}</div>
+    <div class="quote"><p>${section.quote}</p><cite>Speaking Earth, entry note</cite></div>
+    ${section.questions.map((q,qIdx)=>questionHTML(q,sIdx,qIdx)).join("")}
+    <div class="navrow">
+      <button class="btn btn-back" onclick="goTo(${sIdx})">Back</button>
+      <span class="counter">${String(sIdx+1).padStart(2,'0')} / ${String(SECTIONS.length).padStart(2,'0')}</span>
+      <button class="btn btn-next" onclick="goTo(${sIdx+2})">${sIdx+1 === SECTIONS.length ? "Reach the summit" : "Climb"}</button>
+    </div>
+  `;
+}
+
+function coverHTML(){
+  return `
+    <div class="illustration" style="--accent:#8A8880">${mechanismSVG("#8A8880", "ENTRY", "0 FT", "none")}</div>
+    <div class="eyebrow">30 questions · 5 sections · confidential · voluntary</div>
+    <div class="phase-title">Your voice. Your story. Your community.</div>
+    <div class="cover-body">
+      <p>This is a safe space to speak freely. There are no right or wrong answers — only your truth. Take your time. Skip anything that does not feel right. Every word you share matters.</p>
+    </div>
+    <div class="cover-meta">An invitation, not an obligation</div>
+    <div class="cover-cta"><button class="btn btn-next" onclick="goTo(1)">Descend</button></div>
+  `;
+}
+
+function completionHTML(){
+  const credit = answers["credit"] || "";
+  return `
+    <div class="illustration lit" style="--accent:#D4A847">${mechanismSVG("#D4A847", "SOVEREIGNTY", "500 FT", "all")}</div>
+    <div class="complete-title">The chimes ring</div>
+    <div class="complete-body">Thank you for speaking. Your voice is now part of a living record. The earth remembers what is spoken in care.</div>
+
+    <div class="qcard">
+      <div class="qtick">Credit</div>
+      <div class="qlabel">How would you like your contribution to be credited?</div>
+      <div class="credit-options">
+        ${["Use my name and community — I am happy to be cited","Credit my community, but keep my name anonymous","Keep everything fully anonymous"].map(o=>`
+          <label class="option">
+            <input type="radio" name="credit" value="${escapeAttr(o)}" ${credit===o?'checked':''} onchange="setField('credit', this.value)">
+            <span>${o}</span>
+          </label>`).join("")}
+      </div>
+      <div class="field"><label>To receive the final research findings, leave your contact below (optional)</label>
+        <input type="text" value="${escapeAttr(answers['contact']||'')}" oninput="setField('contact', this.value)" placeholder="Email or phone"></div>
+      <div class="field"><label>Would you like to nominate an Elder or Knowledge Keeper to also participate? Their name or contact</label>
+        <input type="text" value="${escapeAttr(answers['elder']||'')}" oninput="setField('elder', this.value)" placeholder="Name or contact"></div>
+    </div>
+
+    <div class="navrow" style="flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-back" onclick="goTo(${SECTIONS.length})">Back</button>
+      <span class="counter">Complete</span>
+      <button class="btn btn-next" onclick="submitToSheet()">Submit my responses</button>
+      <button class="btn btn-back" onclick="downloadResponses()">Download a copy</button>
+    </div>
+    <div id="submitStatus" style="text-align:center;font-size:12.5px;color:var(--stone-light);margin-top:14px;min-height:16px;"></div>
+  `;
+}
+
+function render(){
+  const el = document.getElementById("screens");
+  if(currentScreen === 0){ el.innerHTML = coverHTML(); }
+  else if(currentScreen === totalScreens - 1){ el.innerHTML = completionHTML(); }
+  else { el.innerHTML = sectionHTML(SECTIONS[currentScreen-1], currentScreen-1); }
+  renderGearStrip();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function goTo(screenIdx){
+  currentScreen = Math.max(0, Math.min(totalScreens-1, screenIdx));
+  render();
+}
+
+function setChoice(key, value, sIdx, qIdx){
+  answers[key] = value;
+  render();
+}
+function setField(key, value){
+  answers[key] = value;
+  showToast();
+}
+
+let toastTimer;
+function showToast(){
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 900);
+}
+
+function escapeHTML(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s){ return String(s).replace(/"/g,'&quot;'); }
+
+function downloadResponses(){
+  const lines = ["SPEAKING EARTH — RESPONSES", "Generated " + new Date().toISOString(), ""];
+  SECTIONS.forEach(section=>{
+    lines.push("== " + section.title + " ==");
+    section.questions.forEach(q=>{
+      lines.push("");
+      lines.push(q.tick + ": " + q.label);
+      if(q.type === "choice"){
+        lines.push("Answer: " + (answers[q.id] || "(skipped)"));
+        if(q.followUp){
+          const fk = q.id + "." + q.followUp.key;
+          lines.push(q.followUp.label + ": " + (answers[fk] || "(skipped)"));
+        }
+      } else if(q.type === "fields"){
+        q.fields.forEach(f=>{
+          const fk = q.id + "." + f.key;
+          lines.push(f.label + ": " + (answers[fk] || "(skipped)"));
+        });
+      }
+    });
+    lines.push("");
+  });
+  lines.push("== Credit and follow-up ==");
+  lines.push("Credit preference: " + (answers["credit"] || "(skipped)"));
+  lines.push("Contact: " + (answers["contact"] || "(none provided)"));
+  lines.push("Elder nomination: " + (answers["elder"] || "(none provided)"));
+
+  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "speaking-earth-responses.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
